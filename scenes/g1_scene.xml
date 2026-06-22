@@ -1,0 +1,59 @@
+<mujoco model="g1_picking_scene">
+  <!-- Real Unitree G1 humanoid (MuJoCo Menagerie) in a minimal picking
+       workspace: table, bin, one free item. The G1 has a floating base; it
+       stays upright via its "stand" keyframe (see bottom comment), so no
+       balance controller is needed for this static demo.
+
+       <include>s the Menagerie G1; g1.py copies it next to g1.xml so the
+       include resolves. -->
+
+  <include file="g1.xml"/>
+
+  <statistic center="0.3 0 0.8" extent="1.6"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="2048"/>
+  </visual>
+
+  <asset>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.3 0.4 0.5"
+             width="512" height="512" mark="cross" markrgb="0.8 0.8 0.8"/>
+    <material name="grid" texture="grid" texrepeat="6 6" reflectance="0.1"/>
+    <material name="table_mat" rgba="0.55 0.4 0.28 1"/>
+    <material name="bin_mat"   rgba="0.2 0.5 0.7 1"/>
+  </asset>
+
+  <worldbody>
+    <light name="top" pos="0.4 0 3" dir="0 0 -1" diffuse="0.7 0.7 0.7"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="grid"/>
+
+    <!-- Table in front of the robot; robot faces +x, so +x is reach direction -->
+    <body name="table" pos="0.55 0 0.0">
+      <geom name="table_top" type="box" pos="0 0 0.7" size="0.28 0.4 0.02" material="table_mat"/>
+      <geom type="box" pos="0.24 0.36 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+      <geom type="box" pos="0.24 -0.36 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+      <geom type="box" pos="-0.24 0.36 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+      <geom type="box" pos="-0.24 -0.36 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+    </body>
+
+    <body name="bin" pos="0.5 0.5 0.72">
+      <geom type="box" pos="0 0 0"     size="0.11 0.11 0.005" material="bin_mat"/>
+      <geom type="box" pos="0.11 0 0.05"  size="0.005 0.11 0.05" material="bin_mat"/>
+      <geom type="box" pos="-0.11 0 0.05" size="0.005 0.11 0.05" material="bin_mat"/>
+      <geom type="box" pos="0 0.11 0.05"  size="0.11 0.005 0.05" material="bin_mat"/>
+      <geom type="box" pos="0 -0.11 0.05" size="0.11 0.005 0.05" material="bin_mat"/>
+    </body>
+
+    <!-- Free item to pick; pos sits it on the table top (~0.75 + half-height) -->
+    <body name="item" pos="0.42 -0.08 0.78">
+      <freejoint name="item_free"/>
+      <geom name="item_geom" type="box" size="0.03 0.03 0.03" rgba="0.9 0.3 0.2 1"
+            mass="0.1" friction="1.5 0.05 0.01"/>
+    </body>
+  </worldbody>
+
+  <!-- G1 stays up via position actuators holding the "stand" keyframe ctrl
+       (see g1.py). For locomotion you'd add a real balance/walking policy. -->
+
+</mujoco>

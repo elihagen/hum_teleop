@@ -1,0 +1,124 @@
+<mujoco model="humanoid_picking_scene">
+  <!-- Compact self-contained humanoid (torso, head, two shoulder/elbow arms)
+       plus a picking workspace. Intentionally minimal so it loads instantly and
+       is easy to read/modify. For a full 21-DoF humanoid, humanoid.py can load
+       MuJoCo Menagerie models (Unitree G1, etc.) instead — see the README. -->
+
+  <option gravity="0 0 -9.81" timestep="0.002" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="2048"/>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+  </visual>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.5 0.7 0.9" rgb2="0.1 0.2 0.4" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" rgb1="0.2 0.3 0.4" rgb2="0.3 0.4 0.5"
+             width="512" height="512" mark="cross" markrgb="0.8 0.8 0.8"/>
+    <material name="grid" texture="grid" texrepeat="6 6" reflectance="0.1"/>
+    <material name="table" rgba="0.55 0.4 0.28 1"/>
+    <material name="bin"   rgba="0.2 0.5 0.7 1"/>
+    <material name="body"  rgba="0.25 0.5 0.8 1"/>
+    <material name="limb"  rgba="0.85 0.7 0.5 1"/>
+  </asset>
+
+  <default>
+    <joint armature="0.1" damping="1" limited="true"/>
+    <geom contype="1" conaffinity="1" condim="3" friction="1 0.05 0.01"/>
+    <motor ctrllimited="true" ctrlrange="-1 1" gear="40"/>
+  </default>
+
+  <worldbody>
+    <light name="top" pos="0 0 3" dir="0 0 -1" diffuse="0.7 0.7 0.7"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="grid"/>
+
+    <body name="table" pos="0.55 0 0.0">
+      <geom name="table_top" type="box" pos="0 0 0.4" size="0.3 0.4 0.02" material="table"/>
+      <geom name="leg1" type="box" pos="0.25 0.35 0.2" size="0.02 0.02 0.2" material="table"/>
+      <geom name="leg2" type="box" pos="0.25 -0.35 0.2" size="0.02 0.02 0.2" material="table"/>
+      <geom name="leg3" type="box" pos="-0.25 0.35 0.2" size="0.02 0.02 0.2" material="table"/>
+      <geom name="leg4" type="box" pos="-0.25 -0.35 0.2" size="0.02 0.02 0.2" material="table"/>
+    </body>
+
+    <body name="bin" pos="0.55 0.55 0.0">
+      <geom type="box" pos="0 0  0.06" size="0.12 0.12 0.005" material="bin"/>
+      <geom type="box" pos="0.12 0 0.10" size="0.005 0.12 0.05" material="bin"/>
+      <geom type="box" pos="-0.12 0 0.10" size="0.005 0.12 0.05" material="bin"/>
+      <geom type="box" pos="0 0.12 0.10" size="0.12 0.005 0.05" material="bin"/>
+      <geom type="box" pos="0 -0.12 0.10" size="0.12 0.005 0.05" material="bin"/>
+    </body>
+
+    <!-- Free item on the table top (z 0.46 = top 0.42 + half-height 0.03, +clear) -->
+    <body name="item" pos="0.55 0 0.46">
+      <freejoint name="item_free"/>
+      <geom name="item_geom" type="box" size="0.03 0.03 0.03" rgba="0.9 0.3 0.2 1"
+            mass="0.1" friction="1.5 0.05 0.01"/>
+    </body>
+
+    <!-- Pelvis fixed to the world so it stands without a balance controller.
+         Uncomment the freejoint below for a floating-base humanoid. -->
+    <body name="pelvis" pos="0 0 0.62">
+      <!-- <freejoint/> -->  <!-- uncomment for a floating-base humanoid -->
+      <geom type="box" size="0.09 0.12 0.08" material="body"/>
+
+      <!-- static (non-articulated) legs, just so the lowered pelvis reads as standing -->
+      <geom type="capsule" fromto="0 -0.06 -0.02 0 -0.06 -0.52" size="0.05" material="limb"/>
+      <geom type="capsule" fromto="0 0.06 -0.02 0 0.06 -0.52" size="0.05" material="limb"/>
+      <geom type="box" pos="0.04 -0.06 -0.55" size="0.08 0.04 0.02" material="limb"/>
+      <geom type="box" pos="0.04 0.06 -0.55" size="0.08 0.04 0.02" material="limb"/>
+
+
+      <body name="torso" pos="0 0 0.18">
+        <joint name="spine" type="hinge" axis="0 1 0" range="-30 45"/>
+        <geom type="box" size="0.1 0.13 0.13" material="body"/>
+
+        <body name="head" pos="0 0 0.22">
+          <joint name="neck" type="hinge" axis="0 1 0" range="-30 30"/>
+          <geom type="sphere" size="0.08" material="limb"/>
+        </body>
+
+        <!-- RIGHT ARM (robot's right = +x reach toward table) -->
+        <body name="r_shoulder" pos="0 -0.18 0.1">
+          <joint name="r_shoulder_pitch" type="hinge" axis="0 1 0" range="-90 90"/>
+          <joint name="r_shoulder_roll"  type="hinge" axis="1 0 0" range="-90 30"/>
+          <geom type="capsule" fromto="0 0 0 0.25 0 0" size="0.04" material="limb"/>
+          <body name="r_elbow" pos="0.25 0 0">
+            <joint name="r_elbow" type="hinge" axis="0 1 0" range="-120 0"/>
+            <geom type="capsule" fromto="0 0 0 0.22 0 0" size="0.035" material="limb"/>
+            <body name="r_hand" pos="0.24 0 0">
+              <geom name="r_hand" type="sphere" size="0.04" rgba="0.95 0.85 0.4 1"/>
+              <site name="r_hand_site" pos="0 0 0" size="0.01"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- LEFT ARM -->
+        <body name="l_shoulder" pos="0 0.18 0.1">
+          <joint name="l_shoulder_pitch" type="hinge" axis="0 1 0" range="-90 90"/>
+          <joint name="l_shoulder_roll"  type="hinge" axis="1 0 0" range="-30 90"/>
+          <geom type="capsule" fromto="0 0 0 0.25 0 0" size="0.04" material="limb"/>
+          <body name="l_elbow" pos="0.25 0 0">
+            <joint name="l_elbow" type="hinge" axis="0 1 0" range="-120 0"/>
+            <geom type="capsule" fromto="0 0 0 0.22 0 0" size="0.035" material="limb"/>
+            <body name="l_hand" pos="0.24 0 0">
+              <geom name="l_hand" type="sphere" size="0.04" rgba="0.95 0.85 0.4 1"/>
+              <site name="l_hand_site" pos="0 0 0" size="0.01"/>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <motor name="m_spine"            joint="spine"/>
+    <motor name="m_neck"             joint="neck"/>
+    <motor name="m_r_shoulder_pitch" joint="r_shoulder_pitch"/>
+    <motor name="m_r_shoulder_roll"  joint="r_shoulder_roll"/>
+    <motor name="m_r_elbow"          joint="r_elbow"/>
+    <motor name="m_l_shoulder_pitch" joint="l_shoulder_pitch"/>
+    <motor name="m_l_shoulder_roll"  joint="l_shoulder_roll"/>
+    <motor name="m_l_elbow"          joint="l_elbow"/>
+  </actuator>
+</mujoco>

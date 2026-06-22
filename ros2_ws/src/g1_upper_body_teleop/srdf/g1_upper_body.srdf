@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SRDF fragment defining the upper-body planning groups MoveIt Servo needs.
+
+  Merge this into your G1 MoveIt config's SRDF (or load it as the robot's
+  semantic description). It declares:
+    * left_arm / right_arm  — the 7-DOF arm chains Servo jogs
+    * left_hand / right_hand — the dexterous finger joints (driven directly,
+      not planned, but declared so MoveIt knows them and they are excluded
+      from arm collision checking sensibly)
+
+  Joint/link names match the G1 model used by this repo. Adjust if your G1
+  description differs, and keep them in sync with controllers.yaml + servo_*.yaml.
+-->
+<robot name="g1">
+
+  <group name="left_arm">
+    <joint name="left_shoulder_pitch_joint"/>
+    <joint name="left_shoulder_roll_joint"/>
+    <joint name="left_shoulder_yaw_joint"/>
+    <joint name="left_elbow_joint"/>
+    <joint name="left_wrist_roll_joint"/>
+    <joint name="left_wrist_pitch_joint"/>
+    <joint name="left_wrist_yaw_joint"/>
+  </group>
+
+  <group name="right_arm">
+    <joint name="right_shoulder_pitch_joint"/>
+    <joint name="right_shoulder_roll_joint"/>
+    <joint name="right_shoulder_yaw_joint"/>
+    <joint name="right_elbow_joint"/>
+    <joint name="right_wrist_roll_joint"/>
+    <joint name="right_wrist_pitch_joint"/>
+    <joint name="right_wrist_yaw_joint"/>
+  </group>
+
+  <group name="left_hand">
+    <joint name="left_hand_thumb_0_joint"/>
+    <joint name="left_hand_thumb_1_joint"/>
+    <joint name="left_hand_thumb_2_joint"/>
+    <joint name="left_hand_index_0_joint"/>
+    <joint name="left_hand_index_1_joint"/>
+    <joint name="left_hand_middle_0_joint"/>
+    <joint name="left_hand_middle_1_joint"/>
+  </group>
+
+  <group name="right_hand">
+    <joint name="right_hand_thumb_0_joint"/>
+    <joint name="right_hand_thumb_1_joint"/>
+    <joint name="right_hand_thumb_2_joint"/>
+    <joint name="right_hand_index_0_joint"/>
+    <joint name="right_hand_index_1_joint"/>
+    <joint name="right_hand_middle_0_joint"/>
+    <joint name="right_hand_middle_1_joint"/>
+  </group>
+
+  <end_effector name="left_ee" parent_link="left_wrist_yaw_link" group="left_hand"/>
+  <end_effector name="right_ee" parent_link="right_wrist_yaw_link" group="right_hand"/>
+
+  <!-- A neutral upper-body pose to start teleop from. -->
+  <group_state name="ready" group="left_arm">
+    <joint name="left_shoulder_pitch_joint" value="0.2"/>
+    <joint name="left_shoulder_roll_joint" value="0.2"/>
+    <joint name="left_shoulder_yaw_joint" value="0.0"/>
+    <joint name="left_elbow_joint" value="0.6"/>
+    <joint name="left_wrist_roll_joint" value="0.0"/>
+    <joint name="left_wrist_pitch_joint" value="0.0"/>
+    <joint name="left_wrist_yaw_joint" value="0.0"/>
+  </group_state>
+  <group_state name="ready" group="right_arm">
+    <joint name="right_shoulder_pitch_joint" value="0.2"/>
+    <joint name="right_shoulder_roll_joint" value="-0.2"/>
+    <joint name="right_shoulder_yaw_joint" value="0.0"/>
+    <joint name="right_elbow_joint" value="0.6"/>
+    <joint name="right_wrist_roll_joint" value="0.0"/>
+    <joint name="right_wrist_pitch_joint" value="0.0"/>
+    <joint name="right_wrist_yaw_joint" value="0.0"/>
+  </group_state>
+
+</robot>

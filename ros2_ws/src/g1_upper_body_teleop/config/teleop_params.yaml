@@ -1,0 +1,63 @@
+# Tunables for the tracking + retarget nodes. Pass with:
+#   ros2 launch g1_upper_body_teleop teleop.launch.py params:=<this file>
+# or edit and rebuild. These are the knobs you actually adjust for your camera
+# placement and body size; the node code should not need editing.
+
+body_tracker_node:
+  ros__parameters:
+    camera_index: 0
+    # leave empty to use camera_index; set to a stream URL / video file to feed
+    # frames into a container (e.g. on macOS). Examples:
+    #   "rtsp://192.168.1.50:554/stream"   "http://192.168.1.50:8080/video"
+    camera_source: ""
+    base_frame: torso_link
+    publish_rate: 30.0
+    min_detection_confidence: 0.6
+    min_tracking_confidence: 0.6
+    # robot shoulder anchor in the base frame [x forward, y left, z up] (m).
+    # Targets are placed relative to these. Move them to match your G1 model.
+    left_shoulder_offset:  [0.0,  0.18, 0.30]
+    right_shoulder_offset: [0.0, -0.18, 0.30]
+    # human reach -> robot reach gain. Increase to make small motions reach
+    # further; decrease if the hand keeps hitting its reach limit.
+    reach_scale: 0.85
+    # 1€ filter on the wrist target (adaptive smoothing).
+    #   euro_min_cutoff: lower = smoother/less jitter when still (try 0.5-2.0)
+    #   euro_beta:       higher = less lag when moving fast (try 0.2-1.0)
+    euro_min_cutoff: 1.0
+    euro_beta: 0.4
+    # skeleton overlay shows on the host camera (host_camera.py --overlay), not RViz
+    publish_markers: false
+    # camera->robot axis signs (flip one and relaunch if a direction is mirrored):
+    #   reach toward the camera/shelf -> robot forward    (depth_sign)
+    #   move hand sideways            -> robot left/right  (lateral_sign)
+    #   move hand up                  -> robot up          (vertical_sign)
+    depth_sign: -1.0
+    lateral_sign: -1.0
+    vertical_sign: -1.0
+
+arm_teleop_node:
+  ros__parameters:
+    base_frame: torso_link
+    # also track hand orientation? off = smoother position-only "follow my hand"
+    track_orientation: false
+    # pose-error -> twist gains. Raise for snappier tracking, lower if the arm
+    # overshoots/oscillates. Output is clamped by max_*_vel below.
+    lin_gain: 2.5
+    ang_gain: 1.5
+    max_lin_vel: 0.4
+    max_ang_vel: 1.2
+    command_rate: 50.0
+    pose_timeout: 0.5
+
+hand_teleop_node:
+  ros__parameters:
+    command_rate: 30.0
+    smoothing: 0.4
+
+grasp_node:
+  ros__parameters:
+    world_frame: world
+    grasp_radius: 0.20       # m: how close the palm must be to weld an item
+    close_threshold: 0.5     # grip (0..1) to grab
+    open_threshold: 0.3      # grip below this releases

@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<!--
+  pickplace.sdf — a small world for the G1 teleop: ground, light, a table in
+  front of the robot, and three light high-friction items to reach for.
+
+  Each item carries a PosePublisher so its pose is bridged to ROS and drawn in
+  RViz by world_markers_node (Gazebo runs headless, so RViz is the view).
+
+  Items sit ~0.45 m in front of the robot at ~1.05 m height — near the fixed
+  robot's reach. Nudge their <pose> or the table if the hands can't get to them.
+-->
+<sdf version="1.8">
+  <world name="pickplace">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.3 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="c">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- table: solid pedestal, top surface at z = 1.15, close (~0.33 m) so the
+         items sit within the robot's reach. -->
+    <model name="table">
+      <static>true</static>
+      <pose>0.34 0 0.575 0 0 0</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><box><size>0.36 0.8 1.15</size></box></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.36 0.8 1.15</size></box></geometry>
+          <material><ambient>0.4 0.3 0.2 1</ambient><diffuse>0.6 0.45 0.3 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== pickable items (dynamic, light, high-friction) ===== -->
+    <model name="item_box_a">
+      <pose>0.30 0.13 1.20 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.1</mass>
+          <inertia><ixx>4e-5</ixx><iyy>4e-5</iyy><izz>4e-5</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.8 0.2 0.2 1</ambient><diffuse>0.9 0.25 0.25 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+        <publish_link_pose>false</publish_link_pose>
+        <publish_model_pose>true</publish_model_pose>
+        <use_pose_vector_msg>false</use_pose_vector_msg>
+        <update_frequency>30</update_frequency>
+      </plugin>
+    </model>
+
+    <model name="item_box_b">
+      <pose>0.30 -0.13 1.20 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.1</mass>
+          <inertia><ixx>4e-5</ixx><iyy>4e-5</iyy><izz>4e-5</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.05 0.05 0.05</size></box></geometry>
+          <material><ambient>0.2 0.5 0.9 1</ambient><diffuse>0.25 0.55 1.0 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+        <publish_link_pose>false</publish_link_pose>
+        <publish_model_pose>true</publish_model_pose>
+        <use_pose_vector_msg>false</use_pose_vector_msg>
+        <update_frequency>30</update_frequency>
+      </plugin>
+    </model>
+
+    <model name="item_can">
+      <pose>0.30 0 1.22 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.08</mass>
+          <inertia><ixx>3e-5</ixx><iyy>3e-5</iyy><izz>2e-5</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><cylinder><radius>0.03</radius><length>0.10</length></cylinder></geometry>
+          <surface><friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.03</radius><length>0.10</length></cylinder></geometry>
+          <material><ambient>0.2 0.7 0.3 1</ambient><diffuse>0.25 0.85 0.35 1</diffuse></material>
+        </visual>
+      </link>
+      <plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher">
+        <publish_link_pose>false</publish_link_pose>
+        <publish_model_pose>true</publish_model_pose>
+        <use_pose_vector_msg>false</use_pose_vector_msg>
+        <update_frequency>30</update_frequency>
+      </plugin>
+    </model>
+
+  </world>
+</sdf>

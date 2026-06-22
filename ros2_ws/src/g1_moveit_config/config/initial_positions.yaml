@@ -1,0 +1,9 @@
+# Joint positions the arms start at in sim (the "ready" pose). gz_ros2_control
+# reads this if referenced; otherwise the SRDF group_state "ready" is the target.
+initial_positions:
+  left_shoulder_pitch_joint: 0.2
+  left_shoulder_roll_joint: 0.2
+  left_elbow_joint: 0.6
+  right_shoulder_pitch_joint: 0.2
+  right_shoulder_roll_joint: -0.2
+  right_elbow_joint: 0.6

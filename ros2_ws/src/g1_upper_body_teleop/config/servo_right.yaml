@@ -1,0 +1,36 @@
+# MoveIt 2 Servo parameters for the RIGHT arm. Mirror of servo_left.yaml.
+/**:
+  ros__parameters:
+    moveit_servo:
+      move_group_name: right_arm
+      planning_frame: torso_link
+      ee_frame_name: right_wrist_yaw_link
+      robot_link_command_frame: torso_link
+
+      command_in_type: "speed_units"
+      cartesian_command_in_topic: ~/delta_twist_cmds
+      joint_command_in_topic: ~/delta_joint_cmds
+      command_out_topic: /right_arm_controller/commands
+      command_out_type: std_msgs/Float64MultiArray
+      publish_joint_positions: true
+      publish_joint_velocities: false
+      publish_joint_accelerations: false
+
+      publish_period: 0.01
+      max_expected_latency: 0.1
+
+      linear_scale: 1.0
+      rotational_scale: 1.0
+      use_gazebo: true
+
+      lower_singularity_threshold: 17.0
+      hard_stop_singularity_threshold: 30.0
+      joint_limit_margin: 0.1
+      leaving_singularity_threshold_multiplier: 2.0
+      check_collisions: true
+      collision_check_rate: 10.0
+      self_collision_proximity_threshold: 0.01
+      scene_collision_proximity_threshold: 0.02
+
+      smoothing_filter_plugin_name: "online_signal_smoothing::ButterworthFilterPlugin"
+      low_pass_filter_coeff: 2.0

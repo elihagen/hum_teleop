@@ -1,0 +1,132 @@
+<mujoco model="g1_warehouse_scene">
+  <!-- Real Unitree G1 humanoid (MuJoCo Menagerie) in a warehouse order-picking
+       station: a multi-level shelving rack, a packing table with order bins, and
+       assorted pickable items on the table and stocked on the shelves.
+
+       G1 stays up via position actuators holding the "stand" keyframe (g1.py).
+       <include>s the Menagerie G1; g1.py copies it next to g1.xml so the
+       include resolves. -->
+
+  <include file="g1.xml"/>
+
+  <statistic center="0.5 0 0.9" extent="2.2"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="4096"/>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+  </visual>
+
+  <asset>
+    <texture name="floortex" type="2d" builtin="checker" rgb1="0.32 0.33 0.35" rgb2="0.27 0.28 0.30"
+             width="512" height="512"/>
+    <material name="floor_mat" texture="floortex" texrepeat="10 10" reflectance="0.05"/>
+
+    <material name="rack_metal"  rgba="0.42 0.45 0.50 1" reflectance="0.15"/>
+    <material name="rack_upright" rgba="0.78 0.45 0.15 1" reflectance="0.1"/>
+    <material name="shelf_wood"  rgba="0.62 0.50 0.34 1"/>
+    <material name="table_mat"   rgba="0.55 0.55 0.58 1" reflectance="0.1"/>
+    <material name="bin_blue"    rgba="0.13 0.35 0.62 1"/>
+    <material name="bin_grey"    rgba="0.30 0.32 0.36 1"/>
+
+    <!-- item colors varied so they read as different SKUs -->
+    <material name="box_card"  rgba="0.74 0.55 0.34 1"/>
+    <material name="box_red"   rgba="0.80 0.25 0.22 1"/>
+    <material name="box_green" rgba="0.25 0.60 0.35 1"/>
+    <material name="box_blue"  rgba="0.25 0.45 0.78 1"/>
+    <material name="box_yellow" rgba="0.88 0.72 0.20 1"/>
+    <material name="can_metal" rgba="0.70 0.72 0.75 1" reflectance="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light name="bay1" pos="0.4 -1.2 3.2" dir="0 0.4 -1" diffuse="0.6 0.6 0.6"/>
+    <light name="bay2" pos="0.4 1.2 3.2"  dir="0 -0.4 -1" diffuse="0.6 0.6 0.6"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="floor_mat"/>
+
+    <!-- Shelving rack the robot picks from / stocks. At x~0.95 it sits in front
+         of the robot, just beyond the table. -->
+    <body name="rack" pos="0.95 0 0">
+      <geom type="box" pos="0  0.7 0.8" size="0.04 0.04 0.8" material="rack_upright"/>
+      <geom type="box" pos="0 -0.7 0.8" size="0.04 0.04 0.8" material="rack_upright"/>
+      <geom type="box" pos="0.25  0.7 0.8" size="0.04 0.04 0.8" material="rack_upright"/>
+      <geom type="box" pos="0.25 -0.7 0.8" size="0.04 0.04 0.8" material="rack_upright"/>
+
+      <!-- decks at low (0.42, pick) / mid (0.92) / high (1.42) -->
+      <geom type="box" pos="0.125 0 0.42" size="0.22 0.72 0.02" material="shelf_wood"/>
+      <geom type="box" pos="0.125 0 0.92" size="0.22 0.72 0.02" material="shelf_wood"/>
+      <geom type="box" pos="0.125 0 1.42" size="0.22 0.72 0.02" material="shelf_wood"/>
+
+      <geom type="box" pos="0.125  0.7 0.42" size="0.20 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0.125 -0.7 0.42" size="0.20 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0.125  0.7 0.92" size="0.20 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0.125 -0.7 0.92" size="0.20 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0.125  0.7 1.42" size="0.20 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0.125 -0.7 1.42" size="0.20 0.025 0.03" material="rack_metal"/>
+
+      <!-- static decoration parented to the rack body so it won't fall. Mid +
+           high decks only; low deck is the clear pick face for the free items. -->
+      <geom type="box"      pos="0.10 -0.42 1.00" size="0.07 0.07 0.06" material="box_blue"/>
+      <geom type="cylinder" pos="0.10 -0.12 1.01" size="0.05 0.07"      material="can_metal"/>
+      <geom type="box"      pos="0.10  0.18 1.00" size="0.07 0.07 0.06" material="box_card"/>
+      <geom type="box"      pos="0.10  0.44 1.00" size="0.06 0.06 0.06" material="box_yellow"/>
+
+      <geom type="box"      pos="0.10 -0.30 1.50" size="0.08 0.08 0.06" material="box_card"/>
+      <geom type="box"      pos="0.10  0.10 1.50" size="0.07 0.07 0.06" material="box_red"/>
+      <geom type="cylinder" pos="0.10  0.40 1.51" size="0.05 0.07"      material="can_metal"/>
+    </body>
+
+    <!-- Packing table to the robot's left (+y) -->
+    <body name="table" pos="0.25 0.75 0.0">
+      <geom name="table_top" type="box" pos="0 0 0.7" size="0.35 0.28 0.025" material="table_mat"/>
+      <geom type="box" pos="0.31  0.24 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+      <geom type="box" pos="0.31 -0.24 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+      <geom type="box" pos="-0.31 0.24 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+      <geom type="box" pos="-0.31 -0.24 0.35" size="0.02 0.02 0.35" material="table_mat"/>
+    </body>
+
+    <!-- Order bins sit on the table top (z 0.725) -->
+    <body name="bin_left" pos="0.10 0.75 0.725">
+      <geom type="box" pos="0 0 0"     size="0.11 0.13 0.005" material="bin_blue"/>
+      <geom type="box" pos="0.11 0 0.05"  size="0.005 0.13 0.05" material="bin_blue"/>
+      <geom type="box" pos="-0.11 0 0.05" size="0.005 0.13 0.05" material="bin_blue"/>
+      <geom type="box" pos="0 0.13 0.05"  size="0.11 0.005 0.05" material="bin_blue"/>
+      <geom type="box" pos="0 -0.13 0.05" size="0.11 0.005 0.05" material="bin_blue"/>
+    </body>
+    <body name="bin_right" pos="0.42 0.75 0.725">
+      <geom type="box" pos="0 0 0"     size="0.11 0.13 0.005" material="bin_grey"/>
+      <geom type="box" pos="0.11 0 0.05"  size="0.005 0.13 0.05" material="bin_grey"/>
+      <geom type="box" pos="-0.11 0 0.05" size="0.005 0.13 0.05" material="bin_grey"/>
+      <geom type="box" pos="0 0.13 0.05"  size="0.11 0.005 0.05" material="bin_grey"/>
+      <geom type="box" pos="0 -0.13 0.05" size="0.11 0.005 0.05" material="bin_grey"/>
+    </body>
+
+    <!-- Free pickable items staged on the table. "item" is the primary target
+         referenced by g1.py; move its pos to change the default pick location. -->
+    <body name="item" pos="0.42 0.90 0.80">
+      <freejoint name="item_free"/>
+      <geom name="item_geom" type="box" size="0.035 0.035 0.035" material="box_red"
+            mass="0.15" friction="1.5 0.05 0.01"/>
+    </body>
+
+    <body name="item2" pos="0.30 0.95 0.80">
+      <freejoint/>
+      <geom type="box" size="0.04 0.03 0.03" material="box_card"
+            mass="0.12" friction="1.5 0.05 0.01"/>
+    </body>
+
+    <body name="item3" pos="0.16 0.92 0.81">
+      <freejoint/>
+      <geom type="cylinder" size="0.035 0.05" material="can_metal"
+            mass="0.10" friction="1.2 0.05 0.01"/>
+    </body>
+
+    <body name="item4" pos="0.05 0.95 0.80">
+      <freejoint/>
+      <geom type="box" size="0.03 0.03 0.045" material="box_green"
+            mass="0.10" friction="1.5 0.05 0.01"/>
+    </body>
+  </worldbody>
+
+  <!-- G1 stays up via position actuators holding the "stand" keyframe ctrl
+       (see g1.py). For locomotion you'd add a real balance/walking policy. -->
+</mujoco>

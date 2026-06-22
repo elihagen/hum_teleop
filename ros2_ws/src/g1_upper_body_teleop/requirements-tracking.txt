@@ -1,0 +1,10 @@
+# Python deps for the body_tracker_node (the ROS 2 side comes from rosdep/apt).
+# Install into the same environment ROS 2 uses:
+#   pip install -r requirements-tracking.txt
+
+# 0.10.9 is the first release with the Hand Landmarker tasks API used here
+mediapipe>=0.10.9
+# 4.8 matches the cv_bridge ABI in recent ROS 2 distros
+opencv-python>=4.8.0
+# >=1.24 keeps numpy ABI-compatible with the mediapipe wheel above
+numpy>=1.24.0

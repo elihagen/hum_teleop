@@ -1,0 +1,41 @@
+# MoveIt controller manager. Teleop drives the arms through Servo, which does
+# NOT use this — so these matter only if you run move_group plan-and-execute
+# yourself (e.g. RViz "Execute"). They must be non-empty, though: an empty
+# controller_names list becomes an empty tuple and breaks launch.
+#
+# These declare FollowJointTrajectory controllers. To actually execute, the
+# Gazebo side would need matching joint_trajectory_controllers (the teleop
+# controllers.yaml uses position controllers for Servo instead) — so "Execute"
+# is a no-op until you add those. Planning ("Plan") works regardless.
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+
+moveit_simple_controller_manager:
+  controller_names:
+    - left_arm_controller
+    - right_arm_controller
+
+  left_arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - left_shoulder_pitch_joint
+      - left_shoulder_roll_joint
+      - left_shoulder_yaw_joint
+      - left_elbow_joint
+      - left_wrist_roll_joint
+      - left_wrist_pitch_joint
+      - left_wrist_yaw_joint
+
+  right_arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - right_shoulder_pitch_joint
+      - right_shoulder_roll_joint
+      - right_shoulder_yaw_joint
+      - right_elbow_joint
+      - right_wrist_roll_joint
+      - right_wrist_pitch_joint
+      - right_wrist_yaw_joint

@@ -1,0 +1,45 @@
+# Single container running ROS 2 + MoveIt + Gazebo + this workspace, reachable
+# through a browser-based desktop.
+#
+#   docker compose -f ros2_ws/docker-compose.yml up -d --build
+#   open http://localhost:6080/vnc.html
+#   docker compose -f ros2_ws/docker-compose.yml exec g1teleop bash
+#   docker compose -f ros2_ws/docker-compose.yml down
+#
+# Keeping everything in one container means ROS nodes talk over localhost.
+# Worth it here because host networking is flaky on Docker Desktop for Mac.
+
+services:
+  g1teleop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: g1teleop
+    container_name: g1teleop
+    # Decision point: amd64 is the safe default because the mediapipe wheel
+    # exists for it, but it emulates on Apple Silicon and is noticeably slower.
+    # Drop this line to try native arm64 if you can get mediapipe to build.
+    platform: linux/amd64
+    ports:
+      - "6080:6080"      # noVNC in the browser
+      - "5901:5901"      # raw VNC if you prefer a native viewer
+    shm_size: "1gb"      # bump higher if RViz/Gazebo crash or feel sluggish
+    environment:
+      - LIBGL_ALWAYS_SOFTWARE=1
+      - DISPLAY=:1
+    # Needed so the container can reach tools/host_camera.py on the Mac at
+    # http://host.docker.internal:8080/
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Live editing via a bind mount won't work from ~/Downloads, ~/Desktop, or
+    # ~/Documents — macOS privacy blocks Docker there. Two options if you want
+    # live edits: grant Docker "Full Disk Access" and add `volumes: [- .:/ws]`,
+    # or move the repo somewhere like ~/dev. Otherwise just rebuild to pick up
+    # changes (docker compose up -d --build).
+    #
+    # For replaying a recorded clip, a single-file mount is usually allowed even
+    # in protected folders — pair this with camera_source:=/clip.mp4
+    # volumes:
+    #   - ./clip.mp4:/clip.mp4:ro
+    stdin_open: true
+    tty: true

@@ -1,0 +1,11 @@
+# Records where the URDF/SRDF live so MoveItConfigsBuilder("g1") finds them.
+moveit_setup_assistant_config:
+  urdf:
+    package: g1_moveit_config
+    relative_path: config/g1.urdf.xacro
+  srdf:
+    relative_path: config/g1.srdf
+  package_settings:
+    author_name: Elisa Hagensieker
+    author_email: elisa.hagensieker@sereact.ai
+    generated_timestamp: 0

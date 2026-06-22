@@ -1,0 +1,103 @@
+<mujoco model="g1_pickplace_grasp_scene">
+  <!-- G1 with dexterous hands at a pick station. Item is grasped for real:
+       fingers close around it and friction holds it (no weld), so the target
+       is sized (~3.4 cm) to fit the three-finger grasp (thumb + index + middle)
+       and the low shelf deck is left clear for hand clearance.
+
+       Uses g1_with_hands.xml (43 actuators). pick_place_grasp.py drives the
+       arm via IK and the fingers via position actuators, and pins the pelvis
+       so arm motion can't topple the robot. -->
+
+  <include file="g1_with_hands.xml"/>
+
+  <statistic center="0.4 -0.2 0.9" extent="2.0"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="4096"/>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+  </visual>
+
+  <asset>
+    <texture name="floortex" type="2d" builtin="checker" rgb1="0.32 0.33 0.35" rgb2="0.27 0.28 0.30"
+             width="512" height="512"/>
+    <material name="floor_mat" texture="floortex" texrepeat="10 10" reflectance="0.05"/>
+    <material name="rack_upright" rgba="0.78 0.45 0.15 1" reflectance="0.1"/>
+    <material name="rack_metal"   rgba="0.42 0.45 0.50 1" reflectance="0.15"/>
+    <material name="shelf_wood"   rgba="0.62 0.50 0.34 1"/>
+    <material name="bin_blue"     rgba="0.13 0.35 0.62 1"/>
+    <material name="box_red"      rgba="0.80 0.25 0.22 1"/>
+    <material name="box_card"     rgba="0.74 0.55 0.34 1"/>
+    <material name="box_green"    rgba="0.25 0.60 0.35 1"/>
+    <material name="box_blue"     rgba="0.25 0.45 0.78 1"/>
+    <material name="can_metal"    rgba="0.70 0.72 0.75 1" reflectance="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light name="bay1" pos="0.3 -1.0 3.0" dir="0 0.3 -1" diffuse="0.6 0.6 0.6"/>
+    <light name="bay2" pos="0.3 1.0 3.0"  dir="0 -0.3 -1" diffuse="0.5 0.5 0.5"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="floor_mat"/>
+
+    <!-- Shelving rack on the robot's right/front. The low deck (within reach)
+         holds the target item; mid/high decks are decoration only. -->
+    <body name="rack" pos="0.55 0.21 0">
+      <!-- uprights disabled: they boxed in the low deck and blocked the
+           approach for the hand. Re-enable if you want a closed rack. -->
+      <!-- <geom type="box" pos="-0.22  0.13 0.95" size="0.04 0.04 0.95" material="rack_upright"/>
+      <geom type="box" pos=" 0.22  0.13 0.95" size="0.04 0.04 0.95" material="rack_upright"/>
+      <geom type="box" pos="-0.22 -0.55 0.95" size="0.04 0.04 0.95" material="rack_upright"/>
+      <geom type="box" pos=" 0.22 -0.55 0.95" size="0.04 0.04 0.95" material="rack_upright"/> -->
+
+      <!-- deck heights: low 0.78 (pick), mid 1.30, high 1.85 (~0.48 m clearance) -->
+      <geom type="box" pos="0 -0.21 0.78" size="0.26 0.34 0.02" material="shelf_wood"/>
+      <geom type="box" pos="0 -0.21 1.30" size="0.26 0.34 0.02" material="shelf_wood"/>
+      <geom type="box" pos="0 -0.21 1.85" size="0.26 0.34 0.02" material="shelf_wood"/>
+
+      <geom type="box" pos="0  0.13 0.78" size="0.24 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0 -0.55 0.78" size="0.24 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0  0.13 1.30" size="0.24 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0 -0.55 1.30" size="0.24 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0  0.13 1.85" size="0.24 0.025 0.03" material="rack_metal"/>
+      <geom type="box" pos="0 -0.55 1.85" size="0.24 0.025 0.03" material="rack_metal"/>
+
+      <!-- decoration on mid + high decks only; low deck left clear for grasping -->
+      <geom type="box"      pos="-0.14 -0.30 1.40" size="0.06 0.06 0.06" material="box_card"/>
+      <geom type="cylinder" pos=" 0.02 -0.10 1.41" size="0.05 0.07"      material="can_metal"/>
+      <geom type="box"      pos=" 0.16 -0.30 1.40" size="0.06 0.06 0.06" material="box_blue"/>
+      <geom type="box"      pos="-0.10 -0.15 1.95" size="0.07 0.07 0.06" material="box_card"/>
+      <geom type="box"      pos=" 0.12 -0.30 1.95" size="0.06 0.06 0.06" material="box_green"/>
+    </body>
+
+    <!-- Order bin, raised on legs to place height. Shallow in x (toward robot)
+         so it doesn't collide with the body; widened in y for an easy drop. -->
+    <body name="bin" pos="0.27 0.0 0.0">
+      <geom type="box" pos="0 0 0.55"      size="0.11 0.24 0.01" material="bin_blue"/>
+      <geom type="box" pos="0.11 0 0.64"   size="0.005 0.24 0.09" material="bin_blue"/>
+      <geom type="box" pos="-0.11 0 0.64"  size="0.005 0.24 0.09" material="bin_blue"/>
+      <geom type="box" pos="0 0.24 0.64"   size="0.11 0.005 0.09" material="bin_blue"/>
+      <geom type="box" pos="0 -0.24 0.64"  size="0.11 0.005 0.09" material="bin_blue"/>
+      <geom type="box" pos="0.09 0.22 0.275"  size="0.015 0.015 0.275" material="rack_metal"/>
+      <geom type="box" pos="-0.09 0.22 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+      <geom type="box" pos="0.09 -0.22 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+      <geom type="box" pos="-0.09 -0.22 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+    </body>
+
+    <!-- Target item on the low shelf deck. High friction (2.5) and soft contact
+         (solref/solimp) so the finger grasp can actually hold it. z center 0.835
+         = deck top ~0.80 + half-height 0.034. Move this pos to change pick spot. -->
+    <body name="item" pos="0.35 0.0 0.835">
+      <freejoint name="item_free"/>
+      <geom name="item_geom" type="box" size="0.02 0.02 0.02" material="box_red"
+            mass="0.04" friction="2.5 0.1 0.01"
+            solref="0.01 1" solimp="0.95 0.99 0.001"/>
+    </body>
+  </worldbody>
+
+  <!-- Optional grasp assist: teleop_body.py can activate the weld for whichever
+       hand closes near the item and release it on open — a fallback when pure
+       friction grasping proves fragile. Left inactive by default. -->
+  <equality>
+    <weld name="grasp_left"  body1="left_wrist_yaw_link"  body2="item" active="false"/>
+    <weld name="grasp_right" body1="right_wrist_yaw_link" body2="item" active="false"/>
+  </equality>
+</mujoco>

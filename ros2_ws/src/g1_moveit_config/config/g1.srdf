@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  g1.srdf — semantic description for MoveIt 2.
+  Mirrors srdf/g1_upper_body.srdf in g1_upper_body_teleop, plus the bits a full
+  MoveIt config needs: a virtual joint and adjacent-link collision exclusions.
+  If you swap in the real G1 URDF, re-run the Setup Assistant's "self-collisions"
+  step to regenerate the <disable_collisions> list for the real meshes.
+-->
+<robot name="g1">
+
+  <!-- torso is fixed to the world (matches world_to_torso in the URDF) -->
+  <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="torso_link"/>
+
+  <group name="left_arm">
+    <joint name="left_shoulder_pitch_joint"/>
+    <joint name="left_shoulder_roll_joint"/>
+    <joint name="left_shoulder_yaw_joint"/>
+    <joint name="left_elbow_joint"/>
+    <joint name="left_wrist_roll_joint"/>
+    <joint name="left_wrist_pitch_joint"/>
+    <joint name="left_wrist_yaw_joint"/>
+  </group>
+  <group name="right_arm">
+    <joint name="right_shoulder_pitch_joint"/>
+    <joint name="right_shoulder_roll_joint"/>
+    <joint name="right_shoulder_yaw_joint"/>
+    <joint name="right_elbow_joint"/>
+    <joint name="right_wrist_roll_joint"/>
+    <joint name="right_wrist_pitch_joint"/>
+    <joint name="right_wrist_yaw_joint"/>
+  </group>
+
+  <group name="left_hand">
+    <joint name="left_gripper_left_joint"/>
+    <joint name="left_gripper_right_joint"/>
+  </group>
+  <group name="right_hand">
+    <joint name="right_gripper_left_joint"/>
+    <joint name="right_gripper_right_joint"/>
+  </group>
+
+  <end_effector name="left_ee" parent_link="left_wrist_yaw_link" group="left_hand"/>
+  <end_effector name="right_ee" parent_link="right_wrist_yaw_link" group="right_hand"/>
+
+  <group_state name="ready" group="left_arm">
+    <joint name="left_shoulder_pitch_joint" value="0.2"/>
+    <joint name="left_shoulder_roll_joint" value="0.2"/>
+    <joint name="left_shoulder_yaw_joint" value="0.0"/>
+    <joint name="left_elbow_joint" value="0.6"/>
+    <joint name="left_wrist_roll_joint" value="0.0"/>
+    <joint name="left_wrist_pitch_joint" value="0.0"/>
+    <joint name="left_wrist_yaw_joint" value="0.0"/>
+  </group_state>
+  <group_state name="ready" group="right_arm">
+    <joint name="right_shoulder_pitch_joint" value="0.2"/>
+    <joint name="right_shoulder_roll_joint" value="-0.2"/>
+    <joint name="right_shoulder_yaw_joint" value="0.0"/>
+    <joint name="right_elbow_joint" value="0.6"/>
+    <joint name="right_wrist_roll_joint" value="0.0"/>
+    <joint name="right_wrist_pitch_joint" value="0.0"/>
+    <joint name="right_wrist_yaw_joint" value="0.0"/>
+  </group_state>
+
+  <!-- adjacent links never collide; exclude to keep planning/Servo cheap.
+       For the stub these cover the serial chains. Regenerate for real meshes. -->
+  <disable_collisions link1="torso_link" link2="left_shoulder_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="torso_link" link2="right_shoulder_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_pitch_link" link2="left_shoulder_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_roll_link" link2="left_shoulder_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="left_shoulder_yaw_link" link2="left_elbow_link" reason="Adjacent"/>
+  <disable_collisions link1="left_elbow_link" link2="left_wrist_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="left_wrist_roll_link" link2="left_wrist_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="left_wrist_pitch_link" link2="left_wrist_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_pitch_link" link2="right_shoulder_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_roll_link" link2="right_shoulder_yaw_link" reason="Adjacent"/>
+  <disable_collisions link1="right_shoulder_yaw_link" link2="right_elbow_link" reason="Adjacent"/>
+  <disable_collisions link1="right_elbow_link" link2="right_wrist_roll_link" reason="Adjacent"/>
+  <disable_collisions link1="right_wrist_roll_link" link2="right_wrist_pitch_link" reason="Adjacent"/>
+  <disable_collisions link1="right_wrist_pitch_link" link2="right_wrist_yaw_link" reason="Adjacent"/>
+
+  <disable_collisions link1="left_wrist_yaw_link" link2="left_gripper_left_finger" reason="Adjacent"/>
+  <disable_collisions link1="left_wrist_yaw_link" link2="left_gripper_right_finger" reason="Adjacent"/>
+  <disable_collisions link1="left_gripper_left_finger" link2="left_gripper_right_finger" reason="Adjacent"/>
+  <disable_collisions link1="right_wrist_yaw_link" link2="right_gripper_left_finger" reason="Adjacent"/>
+  <disable_collisions link1="right_wrist_yaw_link" link2="right_gripper_right_finger" reason="Adjacent"/>
+  <disable_collisions link1="right_gripper_left_finger" link2="right_gripper_right_finger" reason="Adjacent"/>
+
+</robot>

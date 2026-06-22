@@ -1,0 +1,81 @@
+<mujoco model="g1_pickplace_scene">
+  <!-- G1 pick-and-place station for the IK + weld-grip demo (src/pick_place.py).
+       Shelf and bin both sit on the robot's RIGHT, within arm reach. The right
+       wrist is the IK end-effector and the weld anchor when gripping.
+
+       The G1 balances via its "stand" keyframe (position actuators); no base
+       weld. pick_place.py restores free items after loading the keyframe. -->
+
+  <include file="g1.xml"/>
+
+  <statistic center="0.35 -0.25 0.8" extent="1.6"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <quality shadowsize="4096"/>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+  </visual>
+
+  <asset>
+    <texture name="floortex" type="2d" builtin="checker" rgb1="0.32 0.33 0.35" rgb2="0.27 0.28 0.30"
+             width="512" height="512"/>
+    <material name="floor_mat" texture="floortex" texrepeat="10 10" reflectance="0.05"/>
+    <material name="rack_upright" rgba="0.78 0.45 0.15 1" reflectance="0.1"/>
+    <material name="rack_metal"   rgba="0.42 0.45 0.50 1" reflectance="0.15"/>
+    <material name="shelf_wood"   rgba="0.62 0.50 0.34 1"/>
+    <material name="bin_blue"     rgba="0.13 0.35 0.62 1"/>
+    <material name="box_red"      rgba="0.80 0.25 0.22 1"/>
+    <material name="box_card"     rgba="0.74 0.55 0.34 1"/>
+    <material name="can_metal"    rgba="0.70 0.72 0.75 1" reflectance="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light name="bay1" pos="0.3 -1.0 3.0" dir="0 0.3 -1" diffuse="0.6 0.6 0.6"/>
+    <light name="bay2" pos="0.3 1.0 3.0"  dir="0 -0.3 -1" diffuse="0.5 0.5 0.5"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="floor_mat"/>
+
+    <!-- Shelf on the robot's right (-y), within reach. Pick deck top ~0.78 m,
+         tuned so the right arm reaches the item without leaning. -->
+    <body name="shelf" pos="0.28 -0.34 0">
+      <geom type="box" pos="-0.16 0 0.55" size="0.03 0.03 0.55" material="rack_upright"/>
+      <geom type="box" pos="0.16 0 0.55"  size="0.03 0.03 0.55" material="rack_upright"/>
+      <geom type="box" pos="-0.16 -0.18 0.55" size="0.03 0.03 0.55" material="rack_upright"/>
+      <geom type="box" pos="0.16 -0.18 0.55"  size="0.03 0.03 0.55" material="rack_upright"/>
+      <!-- lower deck is the pick face; upper deck holds static decoration -->
+      <geom type="box" pos="0 -0.09 0.78" size="0.20 0.16 0.02" material="shelf_wood"/>
+      <geom type="box" pos="0 -0.09 1.08" size="0.20 0.16 0.02" material="shelf_wood"/>
+      <geom type="box"      pos="-0.10 -0.09 1.16" size="0.06 0.06 0.06" material="box_card"/>
+      <geom type="cylinder" pos="0.10 -0.09 1.17"  size="0.05 0.07"      material="can_metal"/>
+    </body>
+
+    <body name="bin" pos="0.30 -0.12 0.0">
+      <geom type="box" pos="0 0 0.55"      size="0.11 0.11 0.01" material="bin_blue"/>
+      <geom type="box" pos="0.11 0 0.64"   size="0.005 0.11 0.09" material="bin_blue"/>
+      <geom type="box" pos="-0.11 0 0.64"  size="0.005 0.11 0.09" material="bin_blue"/>
+      <geom type="box" pos="0 0.11 0.64"   size="0.11 0.005 0.09" material="bin_blue"/>
+      <geom type="box" pos="0 -0.11 0.64"  size="0.11 0.005 0.09" material="bin_blue"/>
+      <!-- legs raise the bin rim toward the shelf height -->
+      <geom type="box" pos="0.09 0.09 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+      <geom type="box" pos="-0.09 0.09 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+      <geom type="box" pos="0.09 -0.09 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+      <geom type="box" pos="-0.09 -0.09 0.275" size="0.015 0.015 0.275" material="rack_metal"/>
+    </body>
+
+    <!-- Target item on the shelf pick deck (z ~0.83 = deck top + half-height).
+         The weld-grip attaches to this body. Move pos to change the pick spot. -->
+    <body name="item" pos="0.28 -0.34 0.83">
+      <freejoint name="item_free"/>
+      <geom name="item_geom" type="box" size="0.03 0.03 0.03" material="box_red"
+            mass="0.1" friction="1.5 0.05 0.01"/>
+    </body>
+  </worldbody>
+
+  <!-- IK end-effector / weld anchor is right_wrist_yaw_link (from g1.xml);
+       pick_place.py grasps at a fixed offset from it, so no extra site here. -->
+
+  <!-- Pelvis is pinned in CODE: pick_place.py freezes the floating-base DoF each
+       step (pin_base()) so arm motion can't topple this stationary station. -->
+  <equality>
+    <weld name="grip" body1="right_wrist_yaw_link" body2="item" active="false"/>
+  </equality>
+</mujoco>

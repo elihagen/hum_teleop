@@ -1,0 +1,124 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /MotionPlanning1
+      Splitter Ratio: 0.5
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Plane Cell Count: 10
+      Color: 160; 160; 164
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+      Visual Enabled: true
+      Collision Enabled: false
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+      Show Names: true
+      Marker Scale: 0.3
+    - Class: moveit_rviz_plugin/MotionPlanning
+      Name: MotionPlanning
+      Enabled: true
+      Move Group Namespace: ""
+      Robot Description: robot_description
+      Planning Scene Topic: /monitored_planning_scene
+      Planning Request:
+        Planning Group: right_arm
+        Query Goal State: true
+        Query Start State: false
+        Interactive Marker Size: 0.1
+      Planning Metrics:
+        Show Weight Limit: false
+        Show Joint Torques: false
+      Scene Geometry:
+        Scene Alpha: 0.9
+        Show Scene Geometry: true
+      Scene Robot:
+        Robot Alpha: 0.5
+        Show Robot Visual: true
+        Show Robot Collision: false
+      Planned Path:
+        Loop Animation: false
+        Show Robot Visual: true
+        Show Trail: false
+        State Display Time: 0.05 s
+        Trajectory Topic: /display_planned_path
+    # --- live body-tracking targets the teleop nodes publish ---
+    - Class: rviz_default_plugins/Pose
+      Name: LeftHandTarget
+      Enabled: true
+      Topic:
+        Value: /teleop/left_hand/pose
+        Depth: 5
+        Reliability Policy: Best Effort
+      Shape: Axes
+      Axes Length: 0.12
+      Axes Radius: 0.01
+    - Class: rviz_default_plugins/Pose
+      Name: RightHandTarget
+      Enabled: true
+      Topic:
+        Value: /teleop/right_hand/pose
+        Depth: 5
+        Reliability Policy: Best Effort
+      Shape: Axes
+      Axes Length: 0.12
+      Axes Radius: 0.01
+    # the tracked human skeleton + hands from body_tracker_node
+    - Class: rviz_default_plugins/MarkerArray
+      Name: BodyTracking
+      Enabled: true
+      Topic:
+        Value: /teleop/body_markers
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+    # the table + pickable items from the Gazebo world
+    - Class: rviz_default_plugins/MarkerArray
+      Name: WorldItems
+      Enabled: true
+      Topic:
+        Value: /world/markers
+        Depth: 5
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: world
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Distance: 3.0
+      Focal Point:
+        X: 0.2
+        Y: 0.0
+        Z: 1.0
+      Pitch: 0.3
+      Yaw: 0.8
+      Target Frame: world
+Window Geometry:
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: false
+  Height: 900
+  Width: 1400
