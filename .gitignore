@@ -1,1 +1,21 @@
+# macOS
+.DS_Store
+
+# Third-party dependency (cloned separately, not versioned here)
 mujoco_menagerie/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Outputs / generated artifacts
+outputs/
+
+# ROS2 build artifacts
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
