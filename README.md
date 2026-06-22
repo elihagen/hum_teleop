@@ -58,7 +58,7 @@ The warehouse scene loads by default. Use `--scene` to pick another:
 ```bash
 python src/g1.py --menagerie ./mujoco_menagerie --scene g1_scene.xml video
 ```
-
+[Watch a demo video](https://drive.google.com/file/d/1qq_qdx1A6RClsl6R_9RWWbsJ832iVQLb/view?usp=sharing)
 
 
 ## The warehouse scene
